@@ -95,6 +95,9 @@ job_search_tracker.csv
 # Gmail sync state (message IDs, subjects - personal data)
 gmail_sync/
 
+# Outreach sent logs (recipient emails, subjects - personal data)
+/outreach/
+
 # Generated reports (personal output from /html-report)
 reports/
 

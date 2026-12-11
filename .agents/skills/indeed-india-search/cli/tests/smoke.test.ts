@@ -22,8 +22,14 @@ function parsedStderr(stderr: string): { error?: string; code?: string } {
 }
 
 describe("indeed-india CLI live smoke", () => {
-  test("search returns at least one complete result", async () => {
+  test("search returns at least one complete result (or fast-fails if Cloudflare-blocked)", async () => {
     const result = await runCLI(["search", "-q", "accountant", "-l", "Chennai", "--limit", "5"]);
+    if (result.exitCode !== 0) {
+      const err = parsedStderr(result.stderr);
+      expect(err.code).toBe("SEARCH_FAILED");
+      expect(err.error).toMatch(/Blocked by Cloudflare anti-bot challenge/);
+      return;
+    }
     const data = parseJSON<SearchResult>(result);
     expect(data.results.length).toBeGreaterThan(0);
     const first = data.results[0];
@@ -32,11 +38,23 @@ describe("indeed-india CLI live smoke", () => {
     expect(first.url).toContain("in.indeed.com/viewjob");
   }, 30000);
 
-  test("detail of the first search result is readable", async () => {
+  test("detail of the first search result is readable (or fast-fails if Cloudflare-blocked)", async () => {
     const search = await runCLI(["search", "-q", "accountant", "-l", "Chennai", "--limit", "1"]);
+    if (search.exitCode !== 0) {
+      const err = parsedStderr(search.stderr);
+      expect(err.code).toBe("SEARCH_FAILED");
+      expect(err.error).toMatch(/Blocked by Cloudflare anti-bot challenge/);
+      return;
+    }
     const data = parseJSON<SearchResult>(search);
     const id = data.results[0].id;
     const detail = await runCLI(["detail", id]);
+    if (detail.exitCode !== 0) {
+      const err = parsedStderr(detail.stderr);
+      expect(err.code).toBe("DETAIL_FAILED");
+      expect(err.error).toMatch(/Blocked by Cloudflare anti-bot challenge/);
+      return;
+    }
     const job = parseJSON<{ description: string | null; title: string }>(detail);
     expect(job.title).toBeTruthy();
     expect(job.description && job.description.length).toBeGreaterThan(20);

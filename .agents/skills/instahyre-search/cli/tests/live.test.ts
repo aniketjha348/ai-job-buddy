@@ -24,7 +24,7 @@ test("search returns real results with populated id/title/url", async () => {
     expect(job.title).toBeTruthy()
     expect(job.url).toContain("instahyre.com")
   }
-})
+}, 30000)
 
 test("search with a bogus missing-criteria call exits 1 with JSON error on stderr", async () => {
   const res = await runCLI(["search"])

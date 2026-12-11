@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/hero.svg" alt="AI Job Search. Pip the courier bird carries an application along a flight path to its destination. The job search that runs on your machine." width="100%">
+  <img src="assets/readme/hero.svg" alt="ai-job-buddy. Pip the courier bird carries an application along a flight path to its destination. The job search that runs on your machine." width="100%">
 </p>
 
 <p align="center">
@@ -11,13 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/43622?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-43622" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/43622/daily" alt="MadsLorentzen%2Fai-job-search | Trendshift" width="250" height="55"/></a>
-</p>
-
-<p align="center">
-  An AI-powered job application framework built on <a href="https://claude.com/claude-code">Claude Code</a>.<br>
-  Fork it, fill in your profile, and let Claude evaluate job postings, tailor your CV,<br>
-  write cover letters, and prepare you for interviews.
+  An AI-powered job application framework built on <a href="https://claude.com/claude-code">Claude Code</a> &amp; <a href="AGENTS.md">Antigravity / Codex / Gemini CLI</a>.<br>
+  Set up your profile, scrape verified openings, tailor your CV &amp; cover letter,<br>
+  send outreach emails with your tailored resume attached, and prepare for interviews.
 </p>
 
 <p align="center">
@@ -62,10 +58,10 @@ Sixty-nine tailored applications, twenty first interviews, and one signed contra
 
 ## What this is
 
-A structured workflow that turns Claude Code into a full-stack job application assistant. Six commands carry you from an empty profile to a tracked result:
+A structured workflow that turns your AI coding CLI into a full-stack job application assistant. Seven commands carry you from an empty profile to outreach and a tracked result:
 
 <p align="center">
-  <img src="assets/readme/route.svg" alt="The workflow in order: /setup builds your profile, /scrape finds new postings, /rank shortlists the fits, /apply tailors a CV and cover letter, /interview preps every round, /outcome tracks each result." width="100%">
+  <img src="assets/readme/route.svg" alt="The workflow in order: /setup builds your profile, /scrape finds new postings, /rank shortlists the fits, /apply tailors a CV and cover letter, /outreach emails hiring teams with your CV, /interview preps every round, /outcome tracks each result." width="100%">
 </p>
 
 The core workflow (self-profiling, fit evaluation, and the drafter-reviewer application pipeline) is **language- and country-agnostic**. Job portal search skills live in [community-portals](https://github.com/ai-job-search-dev/community-portals), one folder per job board, owned by the people who use it: copy in the ones for your market, or build your own with `/add-portal`.
@@ -217,7 +213,8 @@ This runs the full workflow: evaluate fit, draft CV + cover letter, review with 
 |---|---|
 | **`/setup`** | Builds your profile from your documents, a pasted CV, or an interview |
 | **`/scrape`** | Searches job portals for postings that match your profile |
-| **`/apply`** | Evaluates fit, then drafts, reviews, and compiles a tailored CV and cover letter |
+| **`/apply`** | Evaluates fit + authenticity, then drafts, reviews, and compiles a tailored CV and cover letter |
+| **`/outreach`** | Drafts and sends tailored outreach emails with your compiled CV PDF via Gmail App Password |
 | `/rank` | Batch-scores a scrape into a ranked shortlist |
 | `/interview` | Builds a stage-specific prep pack and runs a mock interview |
 | `/outcome` | Records results, archives what you sent, and drafts follow-ups |
@@ -233,6 +230,7 @@ This runs the full workflow: evaluate fit, draft CV + cover letter, review with 
 <details>
 <summary><b>Full command reference</b></summary>
 
+- **`/outreach`** drafts and sends targeted outreach emails (to recruiters, hiring managers, or referrals) with your compiled tailored CV PDF attached via Gmail SMTP + App Password (`tools/send_outreach.py`). Credentials live only in your gitignored `.env` (`GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD`), and every email requires your explicit `"send"` approval after preview. `/apply` also offers to hand off directly into `/outreach` right after your CV is compiled.
 - **`/interview`** preps you for a scheduled interview on a tracked application. It builds a stage-specific prep pack from the application's archive (the exact posting, the CV and cover letter the interviewer actually read, feedback recorded from earlier rounds), researches the company and interviewers with a verify-before-use rule, maps likely questions to your STAR examples, and offers a mock interview following the roleplay protocol in `07-interview-prep.md`. Gaps get honest bridge answers, never invented experience.
 - **`/outcome`** records what happened to an application - interview stages, offers, rejections, silence. It archives the submitted CV, cover letter, and posting text into `documents/applications/<company>_<role>/`, keeps `outcome.md` in the format `/setup` Path A parses, and updates the tracker. It also owns the stretch before there is an outcome to record: `/outcome followup` surfaces open applications that have gone quiet (default 10 days), drafts a short channel-appropriate follow-up in your writing style using only claims from the materials you already submitted (drafts only, never sends; at most twice per application), and offers a thank-you note in the same turn an interview stage is recorded. Once a few applications resolve, it points you back to `/setup` to calibrate the fit framework from what actually got interviews.
 - **`/notion-sync`** publishes a one-way, read-only view of the pipeline into a Notion database via the official Notion MCP server (OAuth, no API keys) - one row per ranked job plus every tracked application, with a write-once briefing page per row. The repo files stay the system of record: nothing syncs back, and documents sync as filenames only. Complements `/html-report`: that is the deep offline dashboard you regenerate at your desk; this is the glanceable live view from anywhere Notion runs (desktop, web, phone).
@@ -408,7 +406,8 @@ ai-job-search/
 ├── CLAUDE.md                          # Main candidate profile + workflow rules
 ├── .claude/
 │   ├── commands/
-│   │   ├── apply.md                   # /apply workflow (drafter-reviewer)
+│   │   ├── apply.md                   # /apply workflow (drafter-reviewer + optional /outreach handoff)
+│   │   ├── outreach.md                # /outreach tailored email + CV PDF via Gmail App Password
 │   │   ├── setup.md                   # /setup onboarding (documents folder, CV import, or interview)
 │   │   ├── expand.md                  # /expand competency enrichment from documents and online presence
 │   │   ├── add-template.md            # /add-template register custom templates (LaTeX, Typst, ...)

@@ -60,12 +60,14 @@ async function curlFetch(url: string): Promise<{ status: number; body: string }>
   return { status, body: out.slice(0, at) }
 }
 
+export type FetchFn = (url: string) => Promise<{ status: number; body: string }>
+
 /** Fetch HTML with exponential backoff on 429/5xx. Returns "" on a 404. */
-export async function htmlFetch(url: string): Promise<string> {
+export async function htmlFetch(url: string, fetchFn: FetchFn = curlFetch): Promise<string> {
   const maxRetries = 6
   let delay = 500
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    const { status, body } = await curlFetch(url)
+    const { status, body } = await fetchFn(url)
     if ((status === 403 || status === 401) && body.includes("INDEED_CLOUDFLARE_STATIC_PAGE")) {
       throw new Error(`Blocked by Cloudflare anti-bot challenge (HTTP ${status})`)
     }

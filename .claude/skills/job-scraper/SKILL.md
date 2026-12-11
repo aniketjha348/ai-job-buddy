@@ -49,9 +49,9 @@ Read `search-queries.md` (this directory) for the search strategy. `tools/scrape
 
 ### Step 1: Search
 
-Read `search-queries.md` (this directory) for the search strategy. By default, run the top 3 priority query categories. If the user said "broad", run all categories. If the user specified a focus area (e.g. "data science"), prioritize queries from that category.
+Read `search-queries.md` (this directory) for the search strategy. By default, run **all priority query categories** (Priority 1–4) across relevant enabled portals — or if the user specified a focus area (e.g. "data science" or "devops"), prioritize queries from that category plus 2–3 custom synonyms/adjacent terms. If the user said "broad", also run broader skill/domain terms (e.g. `AWS`, `Linux`, `Docker`, `CI/CD`, `Kubernetes`).
 
-**Use the installed CLI tools as the primary search mechanism.** Fall back to `WebSearch` only for portals that do not have a CLI skill, or if `bun` is unavailable on the system.
+**Use the installed CLI tools as the primary search mechanism.** Fall back to `WebSearch` for portals that do not have a CLI skill, if `bun` is unavailable on the system, **or automatically for any portal whose CLI fails at runtime** (e.g. anti-bot block or HTTP error).
 
 #### 1a. Check bun availability
 
@@ -103,9 +103,13 @@ Before detail fetches, combine the promising search hits into a JSON array in a 
 python3 tools/scrape_state.py candidates --results "<temporary search results.json>"
 ```
 
-Only fetch details for the returned `selected` hits. The helper checks prior URLs (including legacy-key entries), company+title pairs, the application tracker, and duplicates within this run. This avoids repeat detail requests on every scrape. If `invalid` lists malformed hits, report them as portal data errors and continue with the valid hits; never invent a missing company or URL. Keep the returned hits for Step 4; never paste the history file into the agent context.
+Only fetch details for the returned `selected` hits **after smart pre-filtering**. The helper checks prior URLs (including legacy-key entries), company+title pairs, the application tracker, and duplicates within this run. This avoids repeat detail requests on every scrape. If `invalid` lists malformed hits, report them as portal data errors and continue with the valid hits; never invent a missing company or URL. Keep the returned hits for Step 4; never paste the history file into the agent context.
 
-For each selected result from Step 1:
+**Smart Pre-Filter (before `detail` fetches):** To stay fast and avoid rate limits, inspect each `selected` hit's `title`, `location`, and `experience` (if present) before fetching `detail`:
+- **Experience-level guard:** Read `Experience level` in `CLAUDE.md` / `01-candidate-profile.md`. When `0` years (Fresher / Entry-level), skip `detail` fetches for hits whose title or `experience` field clearly requires `2+` / `3+` / `5+` years or Senior / Staff / Principal / Lead / Architect / Manager / Director / VP roles (record them as `low` / `skipped` in Step 4 so they aren't re-scanned next time).
+- **Location guard:** Skip `detail` fetches for hits clearly restricted to another country/region (e.g. `US Only`, `UK Only`, `Canada Only`, `Europe`) or onsite-only cities outside the candidate's target area (unless the search was explicitly remote-scoped and needs verification).
+
+For each remaining promising result from Step 1:
 
 **From CLI results:** Search output already includes title, company, location, date,
 and URL. For jobs worth a deeper look, fetch full detail with that portal's `detail`
@@ -156,6 +160,10 @@ For each new job, do a rapid fit check (NOT the full evaluation from `04-job-eva
 - **Low match**: Role requires significant skills you lack
 
 **Employment type:** while reading the posting for this check, note how it says the engagement is structured and record it as `employment_type` in Step 4 - one of `full_time`, `part_time`, `contract`, `freelance`, or `null`. Take it only from what the posting itself states, in its text or in the portal's `detail` output from Step 2 ("permanent", "6-month contract", "freelance", "part-time"); a posting that says nothing, or says something ambiguous, is `null`. Never infer it from the title, the company or the portal.
+
+**Experience level filter (0-year / Fresher guard):** check `Experience level` / `Status` in `CLAUDE.md` and `01-candidate-profile.md`. When the candidate has `0` years of formal experience (Fresher / Entry-level), prioritize Fresher, Intern, Trainee, Graduate, and `0-2 yr` roles, and downgrade or skip postings whose title or `experience` field requires `2+` / `3+` years of mandatory experience (or Senior / Lead / Principal / Manager / Staff titles).
+
+**Authenticity & ghost-job check:** flag any posting that shows scam/pay-to-apply signals (training fees, registration charges, WhatsApp/Telegram-only HR, "guaranteed placement") or appears closed/ghosted (`isActive: false`, broken URL, or stale repost >30 days old). Never present a closed job as open, and always surface authenticity red flags in Step 5 highlights.
 
 **Language override:** before assigning a match level, check the posting against `04-job-evaluation.md`'s Language Gate (a required language you haven't declared at all in your CLAUDE.md Languages table). A required language that's entirely undeclared overrides skill fit: mark it **Low** regardless of how well the skills align, and name it in the highlight bullets so it isn't buried under an otherwise-good-looking match. A **declared** language at a requirement that reads higher than your declared level is *not* an override — score fit normally, but add a red-flag bullet under that job's highlights (Step 5) quoting the posting's requirement next to your declared level, so the gap is visible without being auto-downgraded.
 

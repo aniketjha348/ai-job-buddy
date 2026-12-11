@@ -40,7 +40,7 @@ const LOCATION_ALIASES: Record<string, string[]> = {
   chennai: ["Chennai"],
 }
 
-function resolveLocations(raw: string): string[] {
+export function resolveLocations(raw: string): string[] {
   const parts = raw.split(",").map((s) => s.trim()).filter(Boolean)
   const out: string[] = []
   for (const part of parts) {
@@ -54,7 +54,7 @@ function resolveLocations(raw: string): string[] {
   return [...new Set(out)]
 }
 
-function buildUrl(opts: SearchOpts): string {
+export function buildUrl(opts: SearchOpts): string {
   const params = new URLSearchParams()
   if (opts.query) params.set("skills", opts.query)
   if (opts.location) {

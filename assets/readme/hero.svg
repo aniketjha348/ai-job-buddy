@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" width="1280" height="480" role="img" aria-labelledby="t d">
-  <title id="t">AI Job Search</title>
+  <title id="t">ai-job-buddy</title>
   <desc id="d">Pip the courier bird carries an application along a flight path to a destination pin. The job search that runs on your machine.</desc>
   <style>
     .contours{transform-box:view-box;transform-origin:1150px 132px;animation:spin 160s linear infinite}
@@ -57,7 +57,7 @@
       <path d="M1615.2 132.0 L1622.6 156.2 L1630.2 181.3 L1637.3 207.6 L1642.9 235.0 L1645.8 263.3 L1645.0 291.9 L1639.7 320.4 L1629.2 347.8 L1613.3 373.5 L1592.2 396.6 L1566.3 416.7 L1536.4 433.4 L1503.7 446.6 L1469.1 456.4 L1433.8 463.3 L1398.6 467.8 L1364.2 470.8 L1331.1 473.0 L1299.3 475.0 L1268.6 477.4 L1238.8 480.4 L1209.4 484.1 L1179.9 488.3 L1150.0 492.5 L1119.4 496.3 L1088.1 499.0 L1056.1 500.0 L1024.0 498.9 L991.9 495.2 L960.5 488.9 L929.9 480.1 L900.7 468.9 L872.8 455.6 L846.2 440.8 L820.8 424.8 L796.4 407.8 L772.7 390.1 L749.4 371.7 L726.6 352.6 L704.4 332.7 L683.2 311.6 L663.4 289.2 L646.0 265.4 L631.7 240.3 L621.2 214.0 L615.4 186.9 L614.7 159.4 L619.2 132.0 L628.7 105.3 L642.7 79.9 L660.5 56.0 L680.8 33.9 L702.7 13.6 L724.8 -5.4 L746.4 -23.2 L766.6 -40.6 L785.2 -58.1 L802.0 -76.3 L817.4 -95.5 L832.2 -115.9 L847.0 -137.5 L862.8 -160.0 L880.4 -182.7 L900.6 -205.0 L923.7 -225.9 L949.9 -244.8 L979.1 -260.7 L1010.9 -273.0 L1044.5 -281.6 L1079.4 -286.1 L1114.8 -286.9 L1150.0 -284.3 L1184.5 -278.9 L1218.1 -271.2 L1250.5 -261.9 L1281.8 -251.5 L1312.1 -240.4 L1341.6 -228.8 L1370.5 -216.7 L1398.7 -203.9 L1426.1 -190.3 L1452.5 -175.5 L1477.5 -159.3 L1500.7 -141.5 L1521.5 -122.1 L1539.6 -101.2 L1554.8 -79.0 L1567.0 -55.8 L1576.5 -32.0 L1583.6 -8.1 L1589.1 15.7 L1593.7 39.3 L1598.1 62.5 L1602.9 85.5 L1608.5 108.6 L1615.2 132.0Z"/>
     </g>
     <g class="rise">
-      <text x="88" y="196" font-family="ui-rounded,'SF Pro Rounded','Nunito','Varela Round','Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5" fill="#EEF3EF">AI Job Search</text>
+      <text x="88" y="196" font-family="ui-rounded,'SF Pro Rounded','Nunito','Varela Round','Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5" fill="#EEF3EF">ai-job-buddy</text>
     </g>
     <g class="rise d1">
       <text x="92" y="250" font-family="ui-rounded,'SF Pro Rounded','Nunito','Varela Round','Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="28" font-weight="500" fill="#9FE0CF" fill-opacity=".92">The job search that runs on your machine.</text>

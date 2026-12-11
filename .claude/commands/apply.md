@@ -426,6 +426,15 @@ Check whether the posting or the portal it came from asks for free-text fields t
 
 **Only on yes**, read `08-application-forms.md` and draft the fields per its rules, grounded against the same three-source union as the CV and cover letter. Before saving, check them against `10-echo-traps.md`: rewrite each hit, list each original and its rewrite for the user, and re-count each rewritten field against its word or character limit. Then save per that file's "Output format" section. **On no, or when the posting has no such fields, say nothing further and move on** — this is an optional addition and never changes the default two-document output.
 
+### Step 6c: Outreach Email (Optional Pipeline Step)
+
+If `python3 tools/send_outreach.py check-config` succeeds (or if the posting includes a recruiter/hiring email), offer to send the tailored outreach email right away in the same turn:
+
+> "Your tailored CV (`cv/main_<company>_<role>.pdf`) is compiled and verified. Want me to draft and send an outreach email with this tailored CV attached via Gmail? Reply with the recipient email (or **yes** if the posting listed one)."
+
+**Only on yes / recipient provided**, follow `.claude/commands/outreach.md` Steps 3–5 using `cv/main_<company>_<role>.pdf` (always showing the full email preview and waiting for explicit `"send"` approval before sending).
+
 ### Next Steps
+- **Send direct outreach?** `/outreach <email> for <company> <role>` drafts and sends an email with your compiled tailored CV attached (using Gmail App Password).
 - **Submitted?** `/outcome <company>` moves the `drafted` row to `applied` and starts the per-application record that `/setup` later uses to calibrate the fit framework.
 - **Interview scheduled?** `/interview` builds a stage-specific prep pack from this posting and the documents you just created.

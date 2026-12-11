@@ -47,7 +47,8 @@ Then welcome the user with a single message that lists three paths. The wording 
 >
 > **Path C: Interview mode** - I'll walk you through structured questions section by section.
 >
-> Which would you like?
+> **Which path would you like (A, B, or C)?**
+> Also, **what is your experience level?** (e.g., **Fresher / 0 years**, **1–2 years**, **3–5 years**, or **5+ years**) — this helps tailor your profile and `/scrape` job filters right away.
 
 **If `documents/` is empty or missing**, surface Path A as a "do this if you have materials" option:
 
@@ -63,7 +64,8 @@ Then welcome the user with a single message that lists three paths. The wording 
 >
 > **Path C: Interview mode** - I'll walk you through structured questions section by section. Good if you're starting from scratch.
 >
-> Which would you like?
+> **Which path would you like (A, B, or C)?**
+> Also, **what is your experience level?** (e.g., **Fresher / 0 years**, **1–2 years**, **3–5 years**, or **5+ years**) — this helps tailor your profile and `/scrape` job filters right away.
 
 Wait for the user's choice. If they pick A but the folder is still empty, tell them what to add (point at `documents/README.md`) and stop.
 
@@ -243,6 +245,7 @@ Apply the confirmed changes with the Edit tool. Make targeted edits only. Do not
 Documents cover skills, experience, education, references, and behavioral signal. They do not cover everything `/apply` and `/scrape` need. After the writes, ask follow-up questions for gaps:
 
 - Career goals and target role types
+- Years of formal full-time experience (e.g. `0` for Fresher / Student / Entry-level, `1-2`, `3-5`, etc.) — if `0`, configure `search-queries.md` and `CLAUDE.md` for Fresher / Intern / Entry-Level / 0-1 yr roles so `/scrape` and `/rank` filter out mid/senior (`3+ yr`) postings automatically
 - What excites the user in their next role
 - Deal-breakers and must-haves
 - Languages you work in professionally, with proficiency levels (only if not already extracted from `cv/` or `linkedin/` above) - this feeds the Language Gate in `04-job-evaluation.md`, so ask directly rather than skipping it
@@ -262,7 +265,7 @@ If the user provides a single CV/resume:
 1. Read the document thoroughly.
 2. Extract all structured information: name, contact, education, experience, skills, languages, publications, awards.
 3. Present a summary of what was extracted.
-4. Ask follow-up questions for gaps (behavioral profile, career goals, deal-breakers, languages and proficiency levels if not already extracted, work authorization and visa sponsorship need (see Path C Section 1), salary expectations, references).
+4. Ask follow-up questions for gaps (if not already answered in Step 0, ask explicitly: **"What is your experience level? (Fresher / 0 years, 1–2 years, 3–5 years, or 5+ years)"** so `/scrape` and `/rank` target the right seniority; plus behavioral profile, career goals, deal-breakers, languages and proficiency levels if not already extracted, work authorization and visa sponsorship need (see Path C Section 1), salary expectations, references).
 5. Proceed to Step 3 (file generation).
 
 ---
@@ -290,6 +293,8 @@ For each degree:
 Also ask about certifications (online courses, professional certs).
 
 ### Section 3: Professional Experience
+Ask first: **"How many years of formal full-time work experience do you have?"** (e.g., `0` for Fresher / Student / Entry-level, `1-2`, `3-5`, etc.). Record this as `Experience level` in `CLAUDE.md` and `01-candidate-profile.md`. If `0`, skip formal employment roles if none exist, focus on internships, academic projects, and independent/side projects, and ensure Section 9 generates Fresher / Intern / Entry-Level (`0-1 yr`) queries.
+
 For each role (most recent first):
 - Job title, company, dates, location
 - Key responsibilities (3-5 bullets)
@@ -409,7 +414,7 @@ Replace all placeholder tokens in the search queries file with the user's actual
 - Replace `[YOUR_KEY_SKILL]`, `[YOUR_DOMAIN_KEYWORD_1]`, etc. with actual skills and domain terms
 - Replace `[YOUR_CITY]`, `[YOUR_COUNTRY]`, `[YOUR_REGION]` with actual location
 - Fill in the location filter tiers (ideal, acceptable, borderline, too far) based on commute constraints
-- Organize queries into priority categories matching the user's career direction:
+- Organize queries into priority categories matching the user's career direction (if `Experience level` is `0` / Fresher, append `Fresher`, `Intern`, or `Junior` variants to Plain terms and `("fresher" OR "intern" OR "entry level" OR "0-1")` to WebSearch queries, and add a Seniority/Experience note to skip `3+ yr` / Senior / Lead roles):
   - Priority 1: Their strongest/most desired role direction
   - Priority 2: Their domain expertise
   - Priority 3: Adjacent roles they could pivot into
