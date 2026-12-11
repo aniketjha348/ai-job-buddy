@@ -1,0 +1,64 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "command": {
+    "setup": {
+      "template": "{file:.claude/commands/setup.md}",
+      "description": "Runs onboarding setup to collect candidate professional details and build profile files"
+    },
+    "scrape": {
+      "template": "{file:.claude/skills/job-scraper/SKILL.md}\n\nArguments: $ARGUMENTS",
+      "description": "Searches job portals for postings matching the candidate profile"
+    },
+    "rank": {
+      "template": "{file:.claude/commands/rank.md}",
+      "description": "Batch-scores scraped postings against the fit framework"
+    },
+    "apply": {
+      "template": "{file:.claude/commands/apply.md}",
+      "description": "Evaluates fit and drafts, reviews, compiles a tailored CV and cover letter"
+    },
+    "interview": {
+      "template": "{file:.claude/commands/interview.md}",
+      "description": "Builds a stage-specific interview prep pack and runs a mock interview"
+    },
+    "outcome": {
+      "template": "{file:.claude/commands/outcome.md}",
+      "description": "Records application results, archives materials, drafts follow-ups"
+    },
+    "gmail-sync": {
+      "template": "{file:.claude/commands/gmail-sync.md}",
+      "description": "Proposes application status updates from Gmail"
+    },
+    "notion-sync": {
+      "template": "{file:.claude/commands/notion-sync.md}",
+      "description": "Publishes a read-only pipeline view to Notion"
+    },
+    "html-report": {
+      "template": "{file:.claude/commands/html-report.md}",
+      "description": "Generates an offline dashboard of applications"
+    },
+    "expand": {
+      "template": "{file:.claude/commands/expand.md}",
+      "description": "Adds competencies found in public profiles and course syllabi"
+    },
+    "upskill": {
+      "template": "{file:.claude/skills/upskill/SKILL.md}\n\nArguments: $ARGUMENTS",
+      "description": "Maps skill gaps and builds a learning plan"
+    },
+    "add-template": {
+      "template": "{file:.claude/commands/add-template.md}",
+      "description": "Registers a custom CV or cover letter template"
+    },
+    "add-portal": {
+      "template": "{file:.claude/commands/add-portal.md}",
+      "description": "Generates a search skill for a job board"
+    },
+    "reset": {
+      "template": "{file:.claude/commands/reset.md}",
+      "description": "Wipes profile data or documents"
+    }
+  }
+}
