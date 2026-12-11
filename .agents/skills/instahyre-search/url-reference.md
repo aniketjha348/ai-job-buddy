@@ -15,7 +15,7 @@ or posting-page markup.
 ## Search — JSON API (primary)
 
 ```
-GET https://www.instahyre.com/api/v1/job_search/?skills=<kw>&jobLocations=<city>&offset=<n>
+GET https://www.instahyre.com/api/v1/candidate_opportunities/job_search?skills=<kw>&jobLocations=<city>&offset=<n>
 Accept: application/json
 ```
 
@@ -73,35 +73,27 @@ Field mapping (`objects[i]` → JobCard):
 
 ## Detail
 
-Two-step, because the JSON object has no description:
+Single-step via the public employer job endpoint, which now carries the full
+HTML description:
 
-1. `GET https://www.instahyre.com/api/v1/job_search/<id>` → JSON with `public_url`
-   + basic fields (title, employer, locations, keywords). Used to resolve the
-   public URL from a numeric id.
-2. `GET <public_url>` (HTML) → the page embeds a `JobPosting` JSON-LD block:
-
-```json
-{
-  "@type": "JobPosting",
-  "title": "SDE - 1 (Full - Stack)",
-  "jobLocation": [{ "address": { "addressLocality": "Noida", "addressRegion": "Uttar Pradesh", ... } }],
-  "employmentType": "FULL_TIME",
-  "datePosted": "2014-04-17",
-  "hiringOrganization": { "name": "Instahyre", ... },
-  "description": "<html><body><p>...full HTML description...</p></body></html>"
-}
+```
+GET https://www.instahyre.com/api/v1/employer_public_jobs/<id>
+Accept: application/json
 ```
 
-Detail field sources:
+Response fields used by the CLI:
 
 | JobDetail        | Source |
 |------------------|--------|
-| `description`    | ld+json `description` (HTML → text: entities decoded, tags stripped, `<p>/<br>/<li>` → newlines) |
-| `date`           | ld+json `datePosted` |
-| `employmentType` | ld+json `employmentType` (e.g. `FULL_TIME`) |
-| `location`       | ld+json `jobLocation[].address` (locality + region) |
-| `company`        | ld+json `hiringOrganization.name` (fallback API `employer.company_name`) |
-| `applyUrl`       | the public posting URL (applying requires login) |
+| `title`          | `title` (fallback `candidate_title`) |
+| `company`        | `hiring_company_name` |
+| `location`       | `locations[]` (joined ", ") |
+| `keywords`       | `keywords[]` |
+| `description`    | `description` (HTML → text) |
+| `url`            | `https://www.instahyre.com` + `opportunity_url` |
+| `applyUrl`       | `sourced_apply_url` (fallback `url`) |
+| `date`           | `null` (not provided by this endpoint) |
+| `employmentType` | `null` (not provided by this endpoint) |
 
 `detail` accepts either a numeric id (`432044`) or a full posting URL
 (`https://www.instahyre.com/job-432044-...`).

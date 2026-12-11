@@ -9,7 +9,8 @@
 // only in the JobPosting ld+json embedded in the public HTML page, so detail
 // pulls that page and parses the ld+json block.
 
-export const API_BASE = "https://www.instahyre.com/api/v1/job_search"
+export const API_BASE = "https://www.instahyre.com/api/v1/candidate_opportunities/job_search"
+export const EMPLOYER_PUBLIC_JOBS_BASE = "https://www.instahyre.com/api/v1/employer_public_jobs"
 export const PAGE_SIZE = 35 // server-fixed page size; --limit caps client-side
 
 export function writeError(error: string, code: string): void {
@@ -162,7 +163,7 @@ function extractJobPostingLd(html: string): Record<string, unknown> | null {
   return null
 }
 
-function htmlToText(html: string): string {
+export function htmlToText(html: string): string {
   const withBreaks = html
     .replace(/<\s*br\s*\/?>/gi, "\n")
     .replace(/<\/(p|li|ul|ol|div|h\d)>/gi, "\n")

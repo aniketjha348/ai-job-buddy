@@ -1,8 +1,7 @@
 import {
-  API_BASE,
+  EMPLOYER_PUBLIC_JOBS_BASE,
+  htmlToText,
   jsonFetch,
-  htmlFetch,
-  buildDetail,
   writeError,
   type JobDetail,
 } from "../helpers.js"
@@ -39,26 +38,54 @@ export async function runDetail(opts: DetailOpts): Promise<number> {
     writeError(`Could not parse a job id or URL from "${opts.id}"`, "BAD_ID")
     return 1
   }
+  interface EmployerPublicJob {
+    id: number | string
+    title?: string | null
+    candidate_title?: string | null
+    locations?: string[] | string | null
+    hiring_company_name?: string | null
+    keywords?: string[] | null
+    description?: string | null
+    opportunity_url?: string | null
+    sourced_apply_url?: string | null
+  }
+
   try {
-    // Resolve the public posting URL (and basic fields) via the JSON API when
-    // we only have a numeric id.
-    let apiJob: ApiJobResponse | null = null
-    let publicUrl = norm.url
-    if (/^\d+$/.test(norm.id)) {
-      apiJob = await jsonFetch<ApiJobResponse>(`${API_BASE}/${norm.id}`)
-      if (apiJob?.public_url) publicUrl = apiJob.public_url
+    if (!/^\d+$/.test(norm.id)) {
+      writeError("detail requires a numeric job id or Instahyre posting URL", "BAD_ID")
+      return 1
     }
-    if (!publicUrl) {
+
+    const data = await jsonFetch<EmployerPublicJob>(`${EMPLOYER_PUBLIC_JOBS_BASE}/${norm.id}`)
+    if (!data) {
       writeError("Job not found", "NOT_FOUND")
       return 1
     }
 
-    const html = await htmlFetch(publicUrl)
-    if (!html && !apiJob) {
-      writeError("Job not found", "NOT_FOUND")
-      return 1
+    const locations = Array.isArray(data.locations)
+      ? data.locations.join(", ")
+      : (data.locations || null)
+    const cleanLocation = locations
+      ? locations.split(",").map((s) => s.trim()).filter(Boolean).join(", ") || null
+      : null
+    const publicUrl = data.opportunity_url
+      ? (data.opportunity_url.startsWith("http")
+          ? data.opportunity_url
+          : `https://www.instahyre.com${data.opportunity_url}`)
+      : (norm.url || `https://www.instahyre.com/job-${data.id}`)
+
+    const job: JobDetail = {
+      id: String(data.id),
+      title: (data.title || data.candidate_title || "(untitled)").trim(),
+      company: data.hiring_company_name?.trim() || null,
+      location: cleanLocation,
+      date: null,
+      url: publicUrl,
+      keywords: Array.isArray(data.keywords) ? data.keywords : [],
+      description: data.description ? htmlToText(data.description) || null : null,
+      employmentType: null,
+      applyUrl: data.sourced_apply_url || publicUrl,
     }
-    const job: JobDetail = buildDetail(norm.id, apiJob, html)
 
     if (opts.format === "plain") {
       const lines = [
