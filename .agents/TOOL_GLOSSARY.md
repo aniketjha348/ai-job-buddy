@@ -19,6 +19,7 @@ workflow that references a Claude tool name, use this table to translate.
 | `WebSearch` | Search the web | `search_web` | Search the web |
 | `Agent` | Spawn a sub-agent for parallel work | `invoke_subagent` | Spawn a sub-agent |
 | `AskUserQuestion` | Prompt the user for input | Output text directly (the runtime handles it) | Ask the user |
+| `mcp__claude_ai_Gmail__*` | Read/search Gmail via MCP | Any configured Gmail MCP server in `~/.gemini/config/mcp_config.json` | Any configured Gmail MCP server |
 
 ## Notes
 

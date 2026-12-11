@@ -12,7 +12,7 @@ Follow these steps **in order**.
 
 ## Step 0: Prerequisites
 
-Confirm the Gmail MCP tools (`mcp__claude_ai_Gmail__*`) are available. If not, tell the user to connect the Gmail integration (claude.ai Settings → Connectors → Gmail) and stop - do not attempt this via Bash, IMAP, or any other channel.
+Confirm that Gmail MCP tools are available — either Claude.ai's built-in connector (`mcp__claude_ai_Gmail__*`) or a Gmail MCP server configured in your runtime (e.g. `~/.gemini/config/mcp_config.json` in Antigravity CLI exposing Gmail label, search, and full-message read tools). If none are available, tell the user to connect Gmail (claude.ai Settings → Connectors → Gmail, or configure a Gmail MCP server in `~/.gemini/config/mcp_config.json` for Antigravity CLI) and stop - do not attempt this via Bash, IMAP, or any other channel.
 
 ---
 
@@ -52,13 +52,13 @@ Lookback window: `since <date>` argument if given, else `state.last_sync` if set
 
 Example with a `Job Search` label: `newer_than:30d -in:sent -in:drafts (label:"Job Search" OR {"Acme Corp" "BigCo"} OR {from:greenhouse.io from:lever.co from:myworkday.com from:ashbyhq.com})`
 
-4. Call `search_threads` with `view: THREAD_VIEW_MINIMAL`, `pageSize: 50`, paginating via `pageToken` until exhausted or results are clearly outside the relevant window.
+4. Call `search_threads` (or the equivalent search tool exposed by your configured Gmail MCP server) with `view: THREAD_VIEW_MINIMAL`, `pageSize: 50`, paginating via `pageToken` until exhausted or results are clearly outside the relevant window. (If your Gmail MCP server searches messages rather than threads, paginate through matching messages and group/deduplicate by thread or message ID.)
 
 ---
 
 ## Step 4: Filter to New Messages
 
-For each returned thread, inspect its messages' IDs against `state.processed_message_ids`. Skip a thread entirely if every message in it is already processed. For threads with unprocessed messages, call `get_thread` with `messageFormat: FULL_CONTENT` to get full bodies - **classification in Step 5 must never be based on the snippet/subject alone**, since snippets truncate the exact phrase that distinguishes "we'd like to schedule a call" from "thanks for applying."
+For each returned thread, inspect its messages' IDs against `state.processed_message_ids`. Skip a thread entirely if every message in it is already processed. For threads with unprocessed messages, call `get_thread` with `messageFormat: FULL_CONTENT` (or the equivalent full-message/thread read tool in your configured Gmail MCP server) to get full bodies - **classification in Step 5 must never be based on the snippet/subject alone**, since snippets truncate the exact phrase that distinguishes "we'd like to schedule a call" from "thanks for applying."
 
 ---
 

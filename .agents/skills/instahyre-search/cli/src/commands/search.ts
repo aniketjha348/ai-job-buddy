@@ -17,10 +17,51 @@ export interface SearchOpts {
   format: "json" | "table" | "plain"
 }
 
+const LOCATION_ALIASES: Record<string, string[]> = {
+  "delhi ncr": ["Delhi", "Noida", "Gurgaon"],
+  "delhi/ncr": ["Delhi", "Noida", "Gurgaon"],
+  ncr: ["Delhi", "Noida", "Gurgaon"],
+  "new delhi": ["Delhi"],
+  delhi: ["Delhi"],
+  gurugram: ["Gurgaon"],
+  gurgaon: ["Gurgaon"],
+  noida: ["Noida"],
+  remote: ["Work From Home"],
+  wfh: ["Work From Home"],
+  "work from home": ["Work From Home"],
+  india: ["Anywhere in India"],
+  "anywhere in india": ["Anywhere in India"],
+  bengaluru: ["Bangalore"],
+  bangalore: ["Bangalore"],
+  bombay: ["Mumbai"],
+  mumbai: ["Mumbai"],
+  pune: ["Pune"],
+  hyderabad: ["Hyderabad"],
+  chennai: ["Chennai"],
+}
+
+function resolveLocations(raw: string): string[] {
+  const parts = raw.split(",").map((s) => s.trim()).filter(Boolean)
+  const out: string[] = []
+  for (const part of parts) {
+    const mapped = LOCATION_ALIASES[part.toLowerCase()]
+    if (mapped) {
+      out.push(...mapped)
+    } else {
+      out.push(part)
+    }
+  }
+  return [...new Set(out)]
+}
+
 function buildUrl(opts: SearchOpts): string {
   const params = new URLSearchParams()
   if (opts.query) params.set("skills", opts.query)
-  if (opts.location) params.set("jobLocations", opts.location)
+  if (opts.location) {
+    for (const loc of resolveLocations(opts.location)) {
+      params.append("jobLocations", loc)
+    }
+  }
   params.set("offset", String((opts.page - 1) * PAGE_SIZE))
   return `${API_BASE}/?${params.toString()}`
 }

@@ -66,6 +66,9 @@ export async function htmlFetch(url: string): Promise<string> {
   let delay = 500
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const { status, body } = await curlFetch(url)
+    if ((status === 403 || status === 401) && body.includes("INDEED_CLOUDFLARE_STATIC_PAGE")) {
+      throw new Error(`Blocked by Cloudflare anti-bot challenge (HTTP ${status})`)
+    }
     if (status === 429 || status === 403 || status >= 500) {
       if (attempt === maxRetries) {
         throw new Error(`Request failed: ${status}`)

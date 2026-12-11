@@ -51,7 +51,8 @@ export async function jsonFetch<T = unknown>(url: string): Promise<T | null> {
   })
   if (response.status === 404) return null
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status} ${response.statusText}`)
+    const detail = (await response.text().catch(() => "")).trim()
+    throw new Error(`Request failed: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ""}`)
   }
   return (await response.json()) as T
 }
@@ -64,7 +65,8 @@ export async function htmlFetch(url: string): Promise<string> {
   const response = await fetchWithBackoff(url, { Accept: "*/*" })
   if (response.status === 404) return ""
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status} ${response.statusText}`)
+    const detail = (await response.text().catch(() => "")).trim()
+    throw new Error(`Request failed: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ""}`)
   }
   return response.text()
 }
